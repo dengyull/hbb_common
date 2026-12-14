@@ -130,7 +130,9 @@ const CHARS: &[char] = &[
     'm', 'n', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z',
 ];
 
-pub const RENDEZVOUS_SERVERS: &[&str] = &["portable.liangdengyu.com"];
+pub mod production;
+
+pub const RENDEZVOUS_SERVERS: &[&str] = &[production::HOST];
 pub const RS_PUB_KEY: &str = "oZ7R6RFgxt4iBCe3BgRFwpI6VqCopXs0NTcQak6orHE=";
 
 pub const RENDEZVOUS_PORT: i32 = 21116;
@@ -515,7 +517,7 @@ fn patch(path: PathBuf) -> PathBuf {
 impl Config2 {
     fn load() -> Config2 {
         let mut config = Config::load_::<Config2>("2");
-        let mut store = false;
+        let mut store = production::migrate(&mut config.options);
         if let Some(mut socks) = config.socks {
             let (password, _, store2) =
                 decrypt_str_or_original(&socks.password, PASSWORD_ENC_VERSION);

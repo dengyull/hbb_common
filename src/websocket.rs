@@ -523,7 +523,9 @@ pub fn check_ws(endpoint: &str) -> String {
     };
     let protocol = if is_domain {
         let api_server = Config::get_option("api-server");
-        if api_server.starts_with("https") {
+        if api_server.starts_with("https")
+            || crate::config::production::api_default(&endpoint_host, &api_server).is_some()
+        {
             "wss"
         } else {
             "ws"
@@ -639,6 +641,8 @@ mod tests {
         assert_eq!(check_ws("rustdesk.com:21115"), "ws://rustdesk.com/ws/id");
         assert_eq!(check_ws("rustdesk.com:21116"), "ws://rustdesk.com/ws/id");
         assert_eq!(check_ws("rustdesk.com:21117"), "ws://rustdesk.com/ws/relay");
+        assert_eq!(check_ws("portable.liangdengyu.com:21116"), "wss://portable.liangdengyu.com/ws/id");
+        assert_eq!(check_ws("portable.liangdengyu.com:21117"), "wss://portable.liangdengyu.com/ws/relay");
         // set relay-server without port
         Config::set_option("relay-server".to_string(), "127.0.0.1".to_string());
         Config::set_option(
